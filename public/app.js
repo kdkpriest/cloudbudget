@@ -1,7 +1,7 @@
+
 const calculateButton = document.getElementById("calculateButton");
 
 calculateButton.addEventListener("click", async () => {
-
     const instanceType = document.getElementById("instanceType").value;
     const instanceCount = document.getElementById("instanceCount").value;
     const storage = document.getElementById("storage").value;
@@ -13,6 +13,9 @@ calculateButton.addEventListener("click", async () => {
     };
 
     try {
+        calculateButton.disabled = true;
+        calculateButton.textContent = "Calculating...";
+
         const response = await fetch("/api/calculate", {
             method: "POST",
             headers: {
@@ -28,6 +31,9 @@ calculateButton.addEventListener("click", async () => {
             return;
         }
 
+        document.getElementById("hourlyPrice").textContent =
+            Number(result.data.hourlyPrice).toFixed(4);
+
         document.getElementById("computeCost").textContent =
             result.data.computeCost;
 
@@ -37,9 +43,20 @@ calculateButton.addEventListener("click", async () => {
         document.getElementById("totalCost").textContent =
             result.data.totalCost;
 
+        document.getElementById("region").textContent =
+            result.data.region;
+
+        document.getElementById("effectiveDate").textContent =
+            new Date(result.data.effectiveDate).toLocaleDateString();
+
+        document.getElementById("storageEffectiveDate").textContent =
+            new Date(result.data.storageEffectiveDate).toLocaleDateString();
+
     } catch (error) {
         console.error(error);
         alert("Unable to connect to the CloudBudget server.");
+    } finally {
+        calculateButton.disabled = false;
+        calculateButton.textContent = "Calculate Cost";
     }
-
 });
