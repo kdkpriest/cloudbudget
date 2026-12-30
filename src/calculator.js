@@ -1,15 +1,23 @@
-function calculateCloudCost(data) {
-    const prices = {
-        t3_micro: 8.50,
-        t3_small: 17.00,
-        t3_medium: 34.00
-    };
 
+const {
+    getEc2HourlyPrice,
+    getEbsGp3Price
+} = require("./services/awsPricing");
+
+async function calculateCloudCost(data) {
     const instanceType = data.instanceType;
     const instanceCount = Number(data.instanceCount);
     const storage = Number(data.storage);
 
-    if (!prices[instanceType]) {
+    const supportedInstances = [
+        "t3.micro",
+        "t3.small",
+        "t3.medium",
+        "t3.large",
+        "t3.xlarge"
+    ];
+
+    if (!supportedInstances.includes(instanceType)) {
         throw new Error("Invalid instance type");
     }
 
@@ -22,17 +30,28 @@ function calculateCloudCost(data) {
         throw new Error("Invalid quantity or storage value");
     }
 
-    const computeCost = prices[instanceType] * instanceCount;
+    const [instancePricing, storagePricing] = await Promise.all([
+        getEc2HourlyPrice(instanceType),
+        getEbsGp3Price()
+    ]);
 
-    const storagePricePerGB = 0.08;
-    const storageCost = storage * storagePricePerGB;
+    const monthlyComputeCost =
+        instancePricing.hourlyPrice * 730 * instanceCount;
 
-    const totalCost = computeCost + storageCost;
+    const storageCost =
+        storage * storagePricing.pricePerGBMonth;
+
+    const totalCost = monthlyComputeCost + storageCost;
 
     return {
-        computeCost: computeCost.toFixed(2),
+        computeCost: monthlyComputeCost.toFixed(2),
         storageCost: storageCost.toFixed(2),
-        totalCost: totalCost.toFixed(2)
+        totalCost: totalCost.toFixed(2),
+        hourlyPrice: instancePricing.hourlyPrice,
+        storagePricePerGB: storagePricing.pricePerGBMonth,
+        region: instancePricing.region,
+        effectiveDate: instancePricing.effectiveDate,
+        storageEffectiveDate: storagePricing.effectiveDate
     };
 }
 

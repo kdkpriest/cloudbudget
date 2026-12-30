@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,9 +22,11 @@
 
             <label for="instanceType">EC2 Instance Type</label>
             <select id="instanceType">
-                <option value="t3_micro">t3.micro</option>
-                <option value="t3_small">t3.small</option>
-                <option value="t3_medium">t3.medium</option>
+                <option value="t3.micro">t3.micro</option>
+                <option value="t3.small">t3.small</option>
+                <option value="t3.medium">t3.medium</option>
+                <option value="t3.large">t3.large</option>
+                <option value="t3.xlarge">t3.xlarge</option>
             </select>
 
             <label for="instanceCount">Number of Instances</label>
@@ -38,21 +41,37 @@
 
             <div id="result" class="result">
 
-                <h2>Estimated Cost</h2>
+    <h2>Estimated Cost</h2>
 
-                <p>
-                    Compute: $<span id="computeCost">0.00</span>
-                </p>
+    <p>
+        EC2 Hourly Rate: $<span id="hourlyPrice">0.0000</span>
+    </p>
 
-                <p>
-                    Storage: $<span id="storageCost">0.00</span>
-                </p>
+    <p>
+        Compute: $<span id="computeCost">0.00</span>
+    </p>
 
-                <p class="total">
-                    Monthly Total: $<span id="totalCost">0.00</span>
-                </p>
+    <p>
+        EBS gp3 Storage: $<span id="storageCost">0.00</span>
+    </p>
 
-            </div>
+    <p class="total">
+        Monthly Total: $<span id="totalCost">0.00</span>
+    </p>
+
+    <p>
+        AWS Region: <span id="region">-</span>
+    </p>
+
+    <p>
+        Pricing Effective Date: <span id="effectiveDate">-</span>
+    </p>
+
+    <p>
+        EBS Pricing Effective Date: <span id="storageEffectiveDate">-</span>
+    </p>
+
+</div>
 
         </div>
 
