@@ -43,7 +43,7 @@ const AWS_SERVICES = [
         id: "s3",
         name: "Amazon S3",
         category: "Storage",
-        status: "planned"
+        status: "active"
     },
     {
         id: "efs",

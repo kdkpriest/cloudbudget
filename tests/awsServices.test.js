@@ -1,4 +1,3 @@
-
 const {
     getAllServices,
     getServiceById,
@@ -40,10 +39,11 @@ describe("AWS Services Registry", () => {
     test("should return only active services", () => {
         const services = getActiveServices();
 
-        expect(services).toHaveLength(2);
+        expect(services).toHaveLength(3);
         expect(services.map(service => service.id)).toEqual([
             "ec2",
-            "ebs"
+            "ebs",
+            "s3"
         ]);
     });
 
