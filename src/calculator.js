@@ -1,4 +1,3 @@
-
 const {
     getEc2HourlyPrice,
     getEbsGp3Price
@@ -19,7 +18,6 @@ async function calculateCloudCost(data) {
     let ebs;
 
     // Support the existing request format.
-    // This keeps the current frontend working.
     if (!data.resources) {
         ec2 = {
             enabled: true,
@@ -56,8 +54,24 @@ async function calculateCloudCost(data) {
 
     // Calculate EC2 independently.
     if (ec2Enabled) {
-        const instanceType = ec2.instanceType;
+        const instanceType = String(ec2.instanceType || "").trim();
         const instanceCount = Number(ec2.instanceCount);
+
+        // Temporary debugging information.
+        console.log(
+            "DEBUG instanceType:",
+            JSON.stringify(instanceType)
+        );
+
+        console.log(
+            "DEBUG supported instances:",
+            SUPPORTED_INSTANCES
+        );
+
+        console.log(
+            "DEBUG instance match:",
+            SUPPORTED_INSTANCES.includes(instanceType)
+        );
 
         if (!SUPPORTED_INSTANCES.includes(instanceType)) {
             throw new Error("Invalid instance type");

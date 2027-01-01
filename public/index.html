@@ -4,80 +4,361 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CloudBudget - AWS Infrastructure Cost Estimator">
     <title>CloudBudget | AWS Cost Estimator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+    <div class="app-layout">
 
-    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h2>CloudBudget</h2>
+                    <span>AWS Cost Estimator</span>
+                </div>
+            </div>
 
-        <h1>CloudBudget</h1>
+            <div class="sidebar-section">
+                <p class="sidebar-label">WORKSPACE</p>
 
-        <p class="subtitle">
-            Estimate your monthly cloud infrastructure cost.
-        </p>
+                <a href="#overview" class="nav-link active">
+                    <span>▦</span> Overview
+                </a>
 
-        <div class="calculator">
+                <a href="#services" class="nav-link">
+                    <span>☁</span> AWS Services
+                </a>
 
-            <label for="instanceType">EC2 Instance Type</label>
-            <select id="instanceType">
-                <option value="t3.micro">t3.micro</option>
-                <option value="t3.small">t3.small</option>
-                <option value="t3.medium">t3.medium</option>
-                <option value="t3.large">t3.large</option>
-                <option value="t3.xlarge">t3.xlarge</option>
-            </select>
+                <a href="#breakdown" class="nav-link">
+                    <span>▤</span> Cost Breakdown
+                </a>
 
-            <label for="instanceCount">Number of Instances</label>
-            <input type="number" id="instanceCount" value="1" min="1">
+                <a href="#reports" class="nav-link">
+                    <span>▥</span> Reports
+                </a>
+            </div>
 
-            <label for="storage">EBS Storage (GB)</label>
-            <input type="number" id="storage" value="20" min="0">
+            <div class="sidebar-section">
+                <p class="sidebar-label">PREFERENCES</p>
 
-            <button id="calculateButton">
-                Calculate Cost
-            </button>
+                <a href="#settings" class="nav-link">
+                    <span>⚙</span> Settings
+                </a>
+            </div>
 
-            <div id="result" class="result">
+            <div class="sidebar-footer">
+                <div class="status-indicator"></div>
+                <div>
+                    <strong>CloudBudget</strong>
+                    <span>Infrastructure Planner</span>
+                </div>
+            </div>
+        </aside>
 
-    <h2>Estimated Cost</h2>
+        <!-- Main Content -->
+        <main class="main-content">
 
-    <p>
-        EC2 Hourly Rate: $<span id="hourlyPrice">0.0000</span>
-    </p>
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">Workspace / Overview</p>
+                    <h1>AWS Infrastructure Overview</h1>
+                    <p class="page-subtitle">
+                        Estimate and manage your monthly AWS infrastructure costs.
+                    </p>
+                </div>
 
-    <p>
-        Compute: $<span id="computeCost">0.00</span>
-    </p>
+                <div class="topbar-right">
+                    <span class="environment-badge">ESTIMATOR</span>
+                </div>
+            </header>
 
-    <p>
-        EBS gp3 Storage: $<span id="storageCost">0.00</span>
-    </p>
+            <!-- Overview -->
+            <section id="overview" class="dashboard-section">
 
-    <p class="total">
-        Monthly Total: $<span id="totalCost">0.00</span>
-    </p>
+                <div class="section-heading">
+                    <div>
+                        <h2>Cost Overview</h2>
+                        <p>Your estimated infrastructure spending.</p>
+                    </div>
+                </div>
 
-    <p>
-        AWS Region: <span id="region">-</span>
-    </p>
+                <div class="overview-grid">
 
-    <p>
-        Pricing Effective Date: <span id="effectiveDate">-</span>
-    </p>
+                    <div class="overview-card primary-card">
+                        <div class="card-heading">
+                            <span>Estimated Monthly Cost</span>
+                            <span class="card-icon">$</span>
+                        </div>
 
-    <p>
-        EBS Pricing Effective Date: <span id="storageEffectiveDate">-</span>
-    </p>
+                        <h3>$<span id="totalCost">0.00</span></h3>
 
-</div>
+                        <p>Combined monthly infrastructure estimate</p>
+                    </div>
 
-        </div>
+                    <div class="overview-card">
+                        <div class="card-heading">
+                            <span>Compute Cost</span>
+                            <span class="card-icon">EC2</span>
+                        </div>
 
+                        <h3>$<span id="computeCost">0.00</span></h3>
+                        <p>Estimated monthly compute spending</p>
+                    </div>
+
+                    <div class="overview-card">
+                        <div class="card-heading">
+                            <span>Storage Cost</span>
+                            <span class="card-icon">EBS</span>
+                        </div>
+
+                        <h3>$<span id="storageCost">0.00</span></h3>
+                        <p>Estimated monthly storage spending</p>
+                    </div>
+
+                    <div class="overview-card">
+                        <div class="card-heading">
+                            <span>Selected Services</span>
+                            <span class="card-icon">AWS</span>
+                        </div>
+
+                        <h3 id="selectedServices">0</h3>
+                        <p>Services included in your estimate</p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- AWS Services -->
+            <section id="services" class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>AWS Service Catalogue</h2>
+                        <p>Select the infrastructure resources you want to estimate.</p>
+                    </div>
+                </div>
+
+                <div class="service-grid">
+
+                    <label class="service-card">
+                        <input type="checkbox" id="ec2Enabled" checked>
+                        <div class="service-card-content">
+                            <span class="service-icon">EC2</span>
+                            <strong>Amazon EC2</strong>
+                            <p>Virtual servers and compute capacity.</p>
+                            <span class="service-category">COMPUTE</span>
+                        </div>
+                    </label>
+
+                    <label class="service-card">
+                        <input type="checkbox" id="ebsEnabled" checked>
+                        <div class="service-card-content">
+                            <span class="service-icon">EBS</span>
+                            <strong>Amazon EBS</strong>
+                            <p>Block storage volumes for workloads.</p>
+                            <span class="service-category">STORAGE</span>
+                        </div>
+                    </label>
+
+                    <label class="service-card disabled-service">
+                        <input type="checkbox" disabled>
+                        <div class="service-card-content">
+                            <span class="service-icon">S3</span>
+                            <strong>Amazon S3</strong>
+                            <p>Scalable object storage.</p>
+                            <span class="service-category">STORAGE · COMING SOON</span>
+                        </div>
+                    </label>
+
+                    <label class="service-card disabled-service">
+                        <input type="checkbox" disabled>
+                        <div class="service-card-content">
+                            <span class="service-icon">RDS</span>
+                            <strong>Amazon RDS</strong>
+                            <p>Managed relational databases.</p>
+                            <span class="service-category">DATABASE · COMING SOON</span>
+                        </div>
+                    </label>
+
+                    <label class="service-card disabled-service">
+                        <input type="checkbox" disabled>
+                        <div class="service-card-content">
+                            <span class="service-icon">EKS</span>
+                            <strong>Amazon EKS</strong>
+                            <p>Managed Kubernetes infrastructure.</p>
+                            <span class="service-category">CONTAINERS · COMING SOON</span>
+                        </div>
+                    </label>
+
+                    <label class="service-card disabled-service">
+                        <input type="checkbox" disabled>
+                        <div class="service-card-content">
+                            <span class="service-icon">VPC</span>
+                            <strong>Amazon VPC</strong>
+                            <p>Virtual networking infrastructure.</p>
+                            <span class="service-category">NETWORKING · COMING SOON</span>
+                        </div>
+                    </label>
+
+                </div>
+            </section>
+
+            <!-- Resource Configuration -->
+            <section id="configuration" class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Resource Configuration</h2>
+                        <p>Configure each selected AWS resource independently.</p>
+                    </div>
+                </div>
+
+                <div class="configuration-grid">
+
+                    <!-- EC2 Configuration -->
+                    <div class="configuration-card" id="ec2Configuration">
+                        <div class="configuration-heading">
+                            <div>
+                                <span class="service-icon">EC2</span>
+                                <h3>Amazon EC2</h3>
+                            </div>
+                            <span class="service-category">COMPUTE</span>
+                        </div>
+
+                        <label for="instanceType">Instance Type</label>
+                        <select id="instanceType">
+                            <option value="t3.micro">t3.micro</option>
+                            <option value="t3.small">t3.small</option>
+                            <option value="t3.medium">t3.medium</option>
+                            <option value="t3.large">t3.large</option>
+                            <option value="t3.xlarge">t3.xlarge</option>
+                        </select>
+
+                        <label for="instanceCount">Number of Instances</label>
+                        <input type="number" id="instanceCount" value="1" min="1">
+
+                        <div class="resource-note">
+                            Pricing is calculated using 730 hours per month.
+                        </div>
+                    </div>
+
+                    <!-- EBS Configuration -->
+                    <div class="configuration-card" id="ebsConfiguration">
+                        <div class="configuration-heading">
+                            <div>
+                                <span class="service-icon">EBS</span>
+                                <h3>Amazon EBS</h3>
+                            </div>
+                            <span class="service-category">STORAGE</span>
+                        </div>
+
+                        <label for="storage">Storage Per Volume (GB)</label>
+                        <input type="number" id="storage" value="20" min="0">
+
+                        <label for="volumeCount">Number of Volumes</label>
+                        <input type="number" id="volumeCount" value="1" min="1">
+
+                        <div class="resource-note">
+                            Storage is estimated using Amazon EBS gp3 pricing.
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="calculation-actions">
+                    <button id="calculateButton">
+                        Calculate Infrastructure Cost
+                    </button>
+
+                    <p id="calculationStatus">
+                        Select your services and configure your resources.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- Cost Breakdown -->
+            <section id="breakdown" class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Cost Breakdown</h2>
+                        <p>Detailed pricing information for your estimate.</p>
+                    </div>
+                </div>
+
+                <div class="breakdown-card">
+
+                    <div class="breakdown-row">
+                        <span>EC2 Hourly Rate</span>
+                        <strong>$<span id="hourlyPrice">0.0000</span></strong>
+                    </div>
+
+                    <div class="breakdown-row">
+                        <span>Compute Cost</span>
+                        <strong>$<span id="breakdownCompute">0.00</span></strong>
+                    </div>
+
+                    <div class="breakdown-row">
+                        <span>EBS gp3 Storage</span>
+                        <strong>$<span id="breakdownStorage">0.00</span></strong>
+                    </div>
+
+                    <div class="breakdown-row total-row">
+                        <span>Estimated Monthly Total</span>
+                        <strong>$<span id="breakdownTotal">0.00</span></strong>
+                    </div>
+
+                    <div class="pricing-information">
+                        <p>AWS Region: <strong id="region">-</strong></p>
+                        <p>EC2 Pricing Effective Date: <strong id="effectiveDate">-</strong></p>
+                        <p>EBS Pricing Effective Date: <strong id="storageEffectiveDate">-</strong></p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Reports -->
+            <section id="reports" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Reports</h2>
+                        <p>Cost reporting and export features will be added here.</p>
+                    </div>
+                </div>
+
+                <div class="placeholder-card">
+                    <h3>Infrastructure Cost Reports</h3>
+                    <p>Detailed reports and downloadable cost summaries are coming soon.</p>
+                </div>
+            </section>
+
+            <!-- Settings -->
+            <section id="settings" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Settings</h2>
+                        <p>Configure your estimation preferences.</p>
+                    </div>
+                </div>
+
+                <div class="placeholder-card">
+                    <h3>Pricing Configuration</h3>
+                    <p>Additional AWS regions and pricing preferences will be added here.</p>
+                </div>
+            </section>
+
+            <footer class="footer">
+                CloudBudget · AWS Infrastructure Cost Estimator
+            </footer>
+
+        </main>
     </div>
 
     <script src="app.js"></script>
-
 </body>
 </html>
