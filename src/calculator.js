@@ -57,21 +57,6 @@ async function calculateCloudCost(data) {
         const instanceType = String(ec2.instanceType || "").trim();
         const instanceCount = Number(ec2.instanceCount);
 
-        // Temporary debugging information.
-        console.log(
-            "DEBUG instanceType:",
-            JSON.stringify(instanceType)
-        );
-
-        console.log(
-            "DEBUG supported instances:",
-            SUPPORTED_INSTANCES
-        );
-
-        console.log(
-            "DEBUG instance match:",
-            SUPPORTED_INSTANCES.includes(instanceType)
-        );
 
         if (!SUPPORTED_INSTANCES.includes(instanceType)) {
             throw new Error("Invalid instance type");

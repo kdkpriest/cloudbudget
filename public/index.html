@@ -62,12 +62,14 @@
         <!-- Main Content -->
         <main class="main-content">
 
+            <!-- Top Navigation -->
             <header class="topbar">
                 <div>
                     <p class="breadcrumb">Workspace / Overview</p>
                     <h1>AWS Infrastructure Overview</h1>
                     <p class="page-subtitle">
-                        Estimate and manage your monthly AWS infrastructure costs.
+                        Plan your cloud resources, forecast monthly costs,
+                        and make smarter AWS spending decisions.
                     </p>
                 </div>
 
@@ -95,7 +97,6 @@
                         </div>
 
                         <h3>$<span id="totalCost">0.00</span></h3>
-
                         <p>Combined monthly infrastructure estimate</p>
                     </div>
 
@@ -142,69 +143,60 @@
                     </div>
                 </div>
 
-                <div class="service-grid">
+                <!-- AWS Service Statistics -->
+                <div class="service-statistics">
 
-                    <label class="service-card">
-                        <input type="checkbox" id="ec2Enabled" checked>
-                        <div class="service-card-content">
-                            <span class="service-icon">EC2</span>
-                            <strong>Amazon EC2</strong>
-                            <p>Virtual servers and compute capacity.</p>
-                            <span class="service-category">COMPUTE</span>
-                        </div>
-                    </label>
+                    <div class="service-stat-card">
+                        <span>Total Services</span>
+                        <h3 id="totalServiceCount">0</h3>
+                    </div>
 
-                    <label class="service-card">
-                        <input type="checkbox" id="ebsEnabled" checked>
-                        <div class="service-card-content">
-                            <span class="service-icon">EBS</span>
-                            <strong>Amazon EBS</strong>
-                            <p>Block storage volumes for workloads.</p>
-                            <span class="service-category">STORAGE</span>
-                        </div>
-                    </label>
+                    <div class="service-stat-card">
+                        <span>Active Services</span>
+                        <h3 id="activeServiceCount">0</h3>
+                    </div>
 
-                    <label class="service-card disabled-service">
-                        <input type="checkbox" disabled>
-                        <div class="service-card-content">
-                            <span class="service-icon">S3</span>
-                            <strong>Amazon S3</strong>
-                            <p>Scalable object storage.</p>
-                            <span class="service-category">STORAGE · COMING SOON</span>
-                        </div>
-                    </label>
-
-                    <label class="service-card disabled-service">
-                        <input type="checkbox" disabled>
-                        <div class="service-card-content">
-                            <span class="service-icon">RDS</span>
-                            <strong>Amazon RDS</strong>
-                            <p>Managed relational databases.</p>
-                            <span class="service-category">DATABASE · COMING SOON</span>
-                        </div>
-                    </label>
-
-                    <label class="service-card disabled-service">
-                        <input type="checkbox" disabled>
-                        <div class="service-card-content">
-                            <span class="service-icon">EKS</span>
-                            <strong>Amazon EKS</strong>
-                            <p>Managed Kubernetes infrastructure.</p>
-                            <span class="service-category">CONTAINERS · COMING SOON</span>
-                        </div>
-                    </label>
-
-                    <label class="service-card disabled-service">
-                        <input type="checkbox" disabled>
-                        <div class="service-card-content">
-                            <span class="service-icon">VPC</span>
-                            <strong>Amazon VPC</strong>
-                            <p>Virtual networking infrastructure.</p>
-                            <span class="service-category">NETWORKING · COMING SOON</span>
-                        </div>
-                    </label>
+                    <div class="service-stat-card">
+                        <span>Coming Soon</span>
+                        <h3 id="comingSoonCount">0</h3>
+                    </div>
 
                 </div>
+
+                <!-- Search and Category Filters -->
+                <div class="service-filters">
+
+                    <div class="service-search">
+                        <input
+                            type="search"
+                            id="serviceSearch"
+                            placeholder="Search AWS services... e.g. EC2, S3, Lambda"
+                            aria-label="Search AWS services"
+                        >
+                    </div>
+
+                    <div class="category-filter">
+                        <select id="categoryFilter" aria-label="Filter by category">
+                            <option value="all">All Categories</option>
+                            <option value="Compute">Compute</option>
+                            <option value="Storage">Storage</option>
+                            <option value="Database">Database</option>
+                            <option value="Networking">Networking</option>
+                            <option value="Containers">Containers</option>
+                            <option value="DNS and Content Delivery">DNS and Content Delivery</option>
+                            <option value="Monitoring">Monitoring</option>
+                            <option value="Security">Security</option>
+                            <option value="Messaging">Messaging</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- AWS Service Cards -->
+                <div class="service-grid" id="serviceGrid">
+                    <p id="serviceLoading">Loading AWS services...</p>
+                </div>
+
             </section>
 
             <!-- Resource Configuration -->
@@ -324,6 +316,7 @@
 
             <!-- Reports -->
             <section id="reports" class="dashboard-section">
+
                 <div class="section-heading">
                     <div>
                         <h2>Reports</h2>
@@ -335,10 +328,12 @@
                     <h3>Infrastructure Cost Reports</h3>
                     <p>Detailed reports and downloadable cost summaries are coming soon.</p>
                 </div>
+
             </section>
 
             <!-- Settings -->
             <section id="settings" class="dashboard-section">
+
                 <div class="section-heading">
                     <div>
                         <h2>Settings</h2>
@@ -350,14 +345,21 @@
                     <h3>Pricing Configuration</h3>
                     <p>Additional AWS regions and pricing preferences will be added here.</p>
                 </div>
+
             </section>
 
+            <!-- Footer -->
             <footer class="footer">
                 CloudBudget · AWS Infrastructure Cost Estimator
             </footer>
 
         </main>
     </div>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" title="Back to Top" aria-label="Back to Top">
+        ↑
+    </button>
 
     <script src="app.js"></script>
 </body>
