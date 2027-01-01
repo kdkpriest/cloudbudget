@@ -29,6 +29,8 @@ describe("CloudBudget Calculator", () => {
         });
     });
 
+    // Existing tests
+
     test("calculates monthly EC2 compute cost", async () => {
         const result = await calculateCloudCost({
             instanceType: "t3.micro",
@@ -87,5 +89,75 @@ describe("CloudBudget Calculator", () => {
                 storage: -10
             })
         ).rejects.toThrow("Invalid quantity or storage value");
+    });
+
+    // New tests for independent resource selection
+
+    test("calculates EC2 without EBS storage", async () => {
+        const result = await calculateCloudCost({
+            resources: {
+                ec2: {
+                    enabled: true,
+                    instanceType: "t3.micro",
+                    instanceCount: 1
+                },
+                ebs: {
+                    enabled: false
+                }
+            }
+        });
+
+        expect(result.computeCost).toBe("7.59");
+        expect(result.storageCost).toBe("0.00");
+        expect(result.totalCost).toBe("7.59");
+
+        expect(getEc2HourlyPrice).toHaveBeenCalledTimes(1);
+        expect(getEbsGp3Price).not.toHaveBeenCalled();
+    });
+
+    test("calculates EBS without an EC2 instance", async () => {
+        const result = await calculateCloudCost({
+            resources: {
+                ec2: {
+                    enabled: false
+                },
+                ebs: {
+                    enabled: true,
+                    storage: 20,
+                    volumeCount: 1
+                }
+            }
+        });
+
+        expect(result.computeCost).toBe("0.00");
+        expect(result.storageCost).toBe("1.60");
+        expect(result.totalCost).toBe("1.60");
+
+        expect(getEc2HourlyPrice).not.toHaveBeenCalled();
+        expect(getEbsGp3Price).toHaveBeenCalledTimes(1);
+    });
+
+    test("calculates EC2 and EBS together when both are selected", async () => {
+        const result = await calculateCloudCost({
+            resources: {
+                ec2: {
+                    enabled: true,
+                    instanceType: "t3.micro",
+                    instanceCount: 1
+                },
+                ebs: {
+                    enabled: true,
+                    storage: 20,
+                    volumeCount: 1
+                }
+            }
+        });
+
+        expect(result.computeCost).toBe("7.59");
+        expect(result.storageCost).toBe("1.60");
+        expect(result.totalCost).toBe("9.19");
+
+        expect(getEc2HourlyPrice).toHaveBeenCalledTimes(1);
+        expect(getEbsGp3Price).toHaveBeenCalledTimes(1);
     });
 });
