@@ -1,12 +1,14 @@
 
 jest.mock("../src/services/awsPricing", () => ({
     getEc2HourlyPrice: jest.fn(),
-    getEbsGp3Price: jest.fn()
+    getEbsGp3Price: jest.fn(),
+    getS3StandardPrice: jest.fn()
 }));
 
 const {
     getEc2HourlyPrice,
-    getEbsGp3Price
+    getEbsGp3Price,
+    getS3StandardPrice
 } = require("../src/services/awsPricing");
 
 const calculateCloudCost = require("../src/calculator");
@@ -25,6 +27,13 @@ describe("CloudBudget Calculator", () => {
         getEbsGp3Price.mockResolvedValue({
             volumeType: "gp3",
             pricePerGBMonth: 0.08,
+            effectiveDate: "2026-12-01T00:00:00Z"
+        });
+
+        getS3StandardPrice.mockResolvedValue({
+            storageClass: "Standard",
+            region: "us-east-1",
+            pricePerGBMonth: 0.023,
             effectiveDate: "2026-12-01T00:00:00Z"
         });
     });
@@ -81,7 +90,7 @@ describe("CloudBudget Calculator", () => {
         ).rejects.toThrow("Invalid quantity or storage value");
     });
 
-    test("rejects negative storage", async () => {
+    test("rejects negative EBS storage", async () => {
         await expect(
             calculateCloudCost({
                 instanceType: "t3.micro",
@@ -91,7 +100,7 @@ describe("CloudBudget Calculator", () => {
         ).rejects.toThrow("Invalid quantity or storage value");
     });
 
-    // New tests for independent resource selection
+    // Independent resource selection tests
 
     test("calculates EC2 without EBS storage", async () => {
         const result = await calculateCloudCost({
@@ -109,10 +118,12 @@ describe("CloudBudget Calculator", () => {
 
         expect(result.computeCost).toBe("7.59");
         expect(result.storageCost).toBe("0.00");
+        expect(result.s3StorageCost).toBe("0.00");
         expect(result.totalCost).toBe("7.59");
 
         expect(getEc2HourlyPrice).toHaveBeenCalledTimes(1);
         expect(getEbsGp3Price).not.toHaveBeenCalled();
+        expect(getS3StandardPrice).not.toHaveBeenCalled();
     });
 
     test("calculates EBS without an EC2 instance", async () => {
@@ -131,10 +142,12 @@ describe("CloudBudget Calculator", () => {
 
         expect(result.computeCost).toBe("0.00");
         expect(result.storageCost).toBe("1.60");
+        expect(result.s3StorageCost).toBe("0.00");
         expect(result.totalCost).toBe("1.60");
 
         expect(getEc2HourlyPrice).not.toHaveBeenCalled();
         expect(getEbsGp3Price).toHaveBeenCalledTimes(1);
+        expect(getS3StandardPrice).not.toHaveBeenCalled();
     });
 
     test("calculates EC2 and EBS together when both are selected", async () => {
@@ -159,5 +172,99 @@ describe("CloudBudget Calculator", () => {
 
         expect(getEc2HourlyPrice).toHaveBeenCalledTimes(1);
         expect(getEbsGp3Price).toHaveBeenCalledTimes(1);
+        expect(getS3StandardPrice).not.toHaveBeenCalled();
+    });
+
+    // New S3 tests
+
+    test("calculates S3 Standard storage without EC2 or EBS", async () => {
+        const result = await calculateCloudCost({
+            resources: {
+                ec2: { enabled: false },
+                ebs: { enabled: false },
+                s3: {
+                    enabled: true,
+                    storage: 100
+                }
+            }
+        });
+
+        expect(result.computeCost).toBe("0.00");
+        expect(result.storageCost).toBe("0.00");
+        expect(result.s3StorageCost).toBe("2.30");
+        expect(result.totalCost).toBe("2.30");
+        expect(result.s3PricePerGBMonth).toBe(0.023);
+
+        expect(getEc2HourlyPrice).not.toHaveBeenCalled();
+        expect(getEbsGp3Price).not.toHaveBeenCalled();
+        expect(getS3StandardPrice).toHaveBeenCalledTimes(1);
+    });
+
+    test("calculates EC2, EBS and S3 together", async () => {
+        const result = await calculateCloudCost({
+            resources: {
+                ec2: {
+                    enabled: true,
+                    instanceType: "t3.micro",
+                    instanceCount: 1
+                },
+                ebs: {
+                    enabled: true,
+                    storage: 20,
+                    volumeCount: 1
+                },
+                s3: {
+                    enabled: true,
+                    storage: 100
+                }
+            }
+        });
+
+        expect(result.computeCost).toBe("7.59");
+        expect(result.storageCost).toBe("1.60");
+        expect(result.s3StorageCost).toBe("2.30");
+        expect(result.totalCost).toBe("11.49");
+
+        expect(getEc2HourlyPrice).toHaveBeenCalledTimes(1);
+        expect(getEbsGp3Price).toHaveBeenCalledTimes(1);
+        expect(getS3StandardPrice).toHaveBeenCalledTimes(1);
+    });
+
+    test("rejects zero S3 storage", async () => {
+        await expect(
+            calculateCloudCost({
+                resources: {
+                    s3: {
+                        enabled: true,
+                        storage: 0
+                    }
+                }
+            })
+        ).rejects.toThrow("Invalid S3 storage value");
+    });
+
+    test("rejects negative S3 storage", async () => {
+        await expect(
+            calculateCloudCost({
+                resources: {
+                    s3: {
+                        enabled: true,
+                        storage: -50
+                    }
+                }
+            })
+        ).rejects.toThrow("Invalid S3 storage value");
+    });
+
+    test("rejects a calculation when no resources are selected", async () => {
+        await expect(
+            calculateCloudCost({
+                resources: {
+                    ec2: { enabled: false },
+                    ebs: { enabled: false },
+                    s3: { enabled: false }
+                }
+            })
+        ).rejects.toThrow("Select at least one resource to calculate");
     });
 });

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,7 +116,7 @@
                         </div>
 
                         <h3>$<span id="storageCost">0.00</span></h3>
-                        <p>Estimated monthly storage spending</p>
+                        <p>Estimated monthly EBS storage spending</p>
                     </div>
 
                     <div class="overview-card">
@@ -259,6 +258,31 @@
                         </div>
                     </div>
 
+                    <!-- S3 Configuration -->
+                    <div class="configuration-card" id="s3Configuration">
+                        <div class="configuration-heading">
+                            <div>
+                                <span class="service-icon">S3</span>
+                                <h3>Amazon S3</h3>
+                            </div>
+                            <span class="service-category">STORAGE</span>
+                        </div>
+
+                        <label for="s3Storage">Standard Storage (GB)</label>
+                        <input
+                            type="number"
+                            id="s3Storage"
+                            value="100"
+                            min="0.01"
+                            step="0.01"
+                        >
+
+                        <div class="resource-note">
+                            Estimated using Amazon S3 Standard storage pricing.
+                            Request, retrieval, and data transfer charges are excluded.
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="calculation-actions">
@@ -285,19 +309,24 @@
 
                 <div class="breakdown-card">
 
-                    <div class="breakdown-row">
+                    <div class="breakdown-row" id="hourlyRateRow">
                         <span>EC2 Hourly Rate</span>
                         <strong>$<span id="hourlyPrice">0.0000</span></strong>
                     </div>
 
-                    <div class="breakdown-row">
+                    <div class="breakdown-row" id="computeBreakdownRow">
                         <span>Compute Cost</span>
                         <strong>$<span id="breakdownCompute">0.00</span></strong>
                     </div>
 
-                    <div class="breakdown-row">
+                    <div class="breakdown-row" id="ebsBreakdownRow">
                         <span>EBS gp3 Storage</span>
                         <strong>$<span id="breakdownStorage">0.00</span></strong>
+                    </div>
+
+                    <div class="breakdown-row" id="s3BreakdownRow">
+                        <span>S3 Standard Storage</span>
+                        <strong>$<span id="breakdownS3Storage">0.00</span></strong>
                     </div>
 
                     <div class="breakdown-row total-row">
@@ -309,6 +338,8 @@
                         <p>AWS Region: <strong id="region">-</strong></p>
                         <p>EC2 Pricing Effective Date: <strong id="effectiveDate">-</strong></p>
                         <p>EBS Pricing Effective Date: <strong id="storageEffectiveDate">-</strong></p>
+                        <p>S3 Pricing Effective Date: <strong id="s3EffectiveDate">-</strong></p>
+                        <p>Estimate Generated: <strong id="estimateGeneratedDate">-</strong></p>
                     </div>
 
                 </div>

@@ -1,7 +1,7 @@
-
 const calculateButton = document.getElementById("calculateButton");
 const ec2Configuration = document.getElementById("ec2Configuration");
 const ebsConfiguration = document.getElementById("ebsConfiguration");
+const s3Configuration = document.getElementById("s3Configuration");
 const calculationStatus = document.getElementById("calculationStatus");
 
 const serviceSearch = document.getElementById("serviceSearch");
@@ -9,7 +9,8 @@ const categoryFilter = document.getElementById("categoryFilter");
 const serviceGrid = document.getElementById("serviceGrid");
 
 let awsServices = [];
-// Update AWS service statistics
+
+// Update AWS service statistics.
 function updateServiceStatistics() {
     const total = awsServices.length;
 
@@ -23,6 +24,8 @@ function updateServiceStatistics() {
     document.getElementById("activeServiceCount").textContent = active;
     document.getElementById("comingSoonCount").textContent = comingSoon;
 }
+
+// Load AWS services from the backend.
 async function loadAwsServices() {
     try {
         const response = await fetch("/api/services");
@@ -32,10 +35,10 @@ async function loadAwsServices() {
             throw new Error("Unable to load AWS services.");
         }
 
-       awsServices = result.data;
+        awsServices = result.data;
 
-updateServiceStatistics();
-renderAwsServices();
+        updateServiceStatistics();
+        renderAwsServices();
 
         console.log("AWS service catalogue loaded:", awsServices);
         console.log("Total registered services:", awsServices.length);
@@ -97,7 +100,11 @@ function renderAwsServices() {
         checkbox.disabled = !isActive;
         checkbox.dataset.serviceId = service.id;
 
-        if (service.id === "ec2" || service.id === "ebs") {
+        if (
+            service.id === "ec2" ||
+            service.id === "ebs" ||
+            service.id === "s3"
+        ) {
             checkbox.id = `${service.id}Enabled`;
             checkbox.checked = true;
         }
@@ -162,7 +169,8 @@ categoryFilter.addEventListener("change", renderAwsServices);
 function openResourceConfiguration(serviceId) {
     const configurationPanels = {
         ec2: ec2Configuration,
-        ebs: ebsConfiguration
+        ebs: ebsConfiguration,
+        s3: s3Configuration
     };
 
     const panel = configurationPanels[serviceId];
@@ -193,14 +201,22 @@ function updateResourcePanels() {
     const ebsSelected =
         Boolean(document.getElementById("ebsEnabled")?.checked);
 
+    const s3Selected =
+        Boolean(document.getElementById("s3Enabled")?.checked);
+
     ec2Configuration.style.display =
         ec2Selected ? "block" : "none";
 
     ebsConfiguration.style.display =
         ebsSelected ? "block" : "none";
 
+    s3Configuration.style.display =
+        s3Selected ? "block" : "none";
+
     document.getElementById("selectedServices").textContent =
-        Number(ec2Selected) + Number(ebsSelected);
+        Number(ec2Selected) +
+        Number(ebsSelected) +
+        Number(s3Selected);
 }
 
 function formatDate(dateValue) {
@@ -215,16 +231,28 @@ function formatDate(dateValue) {
     return date.toLocaleDateString();
 }
 
-function updateCostDisplay(data) {
-    document.getElementById("totalCost").textContent = data.totalCost;
-    document.getElementById("computeCost").textContent = data.computeCost;
-    document.getElementById("storageCost").textContent = data.storageCost;
+// Update dashboard cost information.
+function updateCostDisplay(data, selections) {
+    const { ec2, ebs, s3 } = selections;
+
+    // Update total and resource costs.
+    document.getElementById("totalCost").textContent =
+        data.totalCost;
+
+    document.getElementById("computeCost").textContent =
+        data.computeCost;
+
+    document.getElementById("storageCost").textContent =
+        data.storageCost;
 
     document.getElementById("breakdownCompute").textContent =
         data.computeCost;
 
     document.getElementById("breakdownStorage").textContent =
         data.storageCost;
+
+    document.getElementById("breakdownS3Storage").textContent =
+        Number(data.s3StorageCost || 0).toFixed(2);
 
     document.getElementById("breakdownTotal").textContent =
         data.totalCost;
@@ -234,6 +262,20 @@ function updateCostDisplay(data) {
             ? "Not applicable"
             : Number(data.hourlyPrice).toFixed(4);
 
+    // Show only the selected resource breakdown rows.
+    document.getElementById("hourlyRateRow").style.display =
+        ec2 ? "" : "none";
+
+    document.getElementById("computeBreakdownRow").style.display =
+        ec2 ? "" : "none";
+
+    document.getElementById("ebsBreakdownRow").style.display =
+        ebs ? "" : "none";
+
+    document.getElementById("s3BreakdownRow").style.display =
+        s3 ? "" : "none";
+
+    // Update pricing information.
     document.getElementById("region").textContent =
         data.region || "Not available";
 
@@ -242,6 +284,26 @@ function updateCostDisplay(data) {
 
     document.getElementById("storageEffectiveDate").textContent =
         formatDate(data.storageEffectiveDate);
+
+    document.getElementById("s3EffectiveDate").textContent =
+        formatDate(data.s3EffectiveDate);
+
+    // Hide effective dates for resources that were not selected.
+    document.getElementById("effectiveDate").parentElement.style.display =
+        ec2 ? "" : "none";
+
+    document.getElementById("storageEffectiveDate").parentElement.style.display =
+        ebs ? "" : "none";
+
+    document.getElementById("s3EffectiveDate").parentElement.style.display =
+        s3 ? "" : "none";
+
+    // Record when this estimate was generated.
+    document.getElementById("estimateGeneratedDate").textContent =
+        new Date().toLocaleString(undefined, {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
 }
 
 // Calculate infrastructure costs.
@@ -252,7 +314,10 @@ calculateButton.addEventListener("click", async () => {
     const ebsSelected =
         document.getElementById("ebsEnabled").checked;
 
-    if (!ec2Selected && !ebsSelected) {
+    const s3Selected =
+        document.getElementById("s3Enabled").checked;
+
+    if (!ec2Selected && !ebsSelected && !s3Selected) {
         alert("Please select at least one AWS service.");
         return;
     }
@@ -266,6 +331,7 @@ calculateButton.addEventListener("click", async () => {
                     document.getElementById("instanceCount").value
                 )
             },
+
             ebs: {
                 enabled: ebsSelected,
                 storage: Number(
@@ -273,6 +339,13 @@ calculateButton.addEventListener("click", async () => {
                 ),
                 volumeCount: Number(
                     document.getElementById("volumeCount").value
+                )
+            },
+
+            s3: {
+                enabled: s3Selected,
+                storage: Number(
+                    document.getElementById("s3Storage").value
                 )
             }
         }
@@ -302,7 +375,11 @@ calculateButton.addEventListener("click", async () => {
             );
         }
 
-        updateCostDisplay(result.data);
+        updateCostDisplay(result.data, {
+            ec2: ec2Selected,
+            ebs: ebsSelected,
+            s3: s3Selected
+        });
 
         calculationStatus.textContent =
             "Infrastructure cost calculated successfully.";
@@ -331,8 +408,8 @@ async function initializeDashboard() {
 }
 
 initializeDashboard();
-// Back to Top Button
 
+// Back to Top Button.
 const backToTopButton = document.getElementById("backToTop");
 
 window.addEventListener("scroll", () => {
